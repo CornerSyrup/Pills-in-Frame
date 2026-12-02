@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf2f7">
+  <meta name="description" content="Count pills, marbles and other objects from a camera or photo, on your device.">
+  <title>Pills in Frame · Object counter</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="capsule" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5" transform="rotate(40 12 12)"/><path d="m8.2 8.8 7.6 6.4"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s7-3.6 7-10V5l-7-3-7 3v7c0 6.4 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="brackets" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.3-1 2H9c0-.7-.3-1.3-1-2Z"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  </svg>
+  <header class="top"><div class="shell top-inner">
+    <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#capsule"/></svg></span>Pills in Frame</div>
+    <span class="privacy"><svg aria-hidden="true"><use href="#shield"/></svg>On-device processing</span>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Count objects in view</h1>
+      <p>Count pills, marbles and other objects with your camera or a photo.</p>
+    </div>
+    <div class="workspace">
+      <section class="camera-card" aria-labelledby="camera-heading">
+        <header class="camera-header">
+          <h2 id="camera-heading"><svg aria-hidden="true"><use href="#camera"/></svg>Counting view</h2>
+          <span id="camera-status" class="camera-status" role="status"><i></i><span id="camera-status-label">Camera off</span></span>
+        </header>
+        <div class="viewfinder" id="viewfinder" data-mode="idle">
+          <video id="camera-video" muted playsinline aria-label="Live camera view"></video>
+          <canvas id="still" width="384" height="288" role="img" aria-label="Still image for counting"></canvas>
+          <canvas id="overlay" width="384" height="288" aria-hidden="true"></canvas>
+          <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div id="placeholder" class="placeholder">
+            <span class="camera-symbol"><svg aria-hidden="true"><use href="#camera"/></svg></span>
+            <strong>Ready to count</strong>
+            <span>Open the camera or choose a photo from your device.</span>
+          </div>
+        </div>
+        <div class="camera-footer">
+          <div class="camera-actions">
+            <button id="camera-toggle" class="primary" type="button"><svg aria-hidden="true"><use id="button-icon" href="#camera"/></svg><span id="button-label">Open camera</span></button>
+            <button id="pause-toggle" class="secondary" type="button" hidden><svg aria-hidden="true"><use id="pause-icon" href="#pause"/></svg><span id="pause-label">Pause</span></button>
+            <button id="photo-import" class="secondary" type="button"><svg aria-hidden="true"><use href="#photo"/></svg>Import photo</button>
+            <input id="photo-file" type="file" accept="image/*" hidden>
+          </div>
+          <label class="overlay-option"><svg aria-hidden="true"><use href="#layers"/></svg><span>Show outlines</span><input type="checkbox" id="show-overlay" role="switch" checked><span class="switch" aria-hidden="true"></span></label>
+        </div>
+        <p id="camera-error" class="camera-error" role="alert" hidden></p>
+      </section>
+      <aside class="sidebar" aria-label="Count and settings">
+        <section class="card count-card" aria-labelledby="count-heading">
+          <div class="count-top"><h2 id="count-heading">Current count</h2><span class="count-icon"><svg aria-hidden="true"><use href="#capsule"/></svg></span></div>
+          <div class="reading"><output id="count" aria-label="Current object count" aria-live="off">–</output><span>objects</span></div>
+          <p id="count-status">Waiting for a camera or photo</p>
+        </section>
+        <section class="card settings" aria-labelledby="settings-heading">
+          <div class="settings-top"><h2 id="settings-heading"><svg aria-hidden="true"><use href="#sliders"/></svg>Detection settings</h2><button id="reset" type="button">Reset</button></div>
+          <div class="field">
+            <label for="sensitivity">Sensitivity</label><output id="sensitivity-value" for="sensitivity" aria-live="off"></output>
+            <input type="range" id="sensitivity" min="0" max="100" value="55" aria-describedby="sensitivity-help">
+            <p id="sensitivity-help">Raise this to pick up objects that blend into the background. Lower it if shadows or texture are counted.</p>
+          </div>
+          <div class="field">
+            <label for="minimum">Minimum object size</label><output id="minimum-value" for="minimum" aria-live="off"></output>
+            <input type="range" id="minimum" min="3" max="96" value="9" aria-describedby="size-help">
+          </div>
+          <div class="field">
+            <label for="maximum">Maximum object size</label><output id="maximum-value" for="maximum" aria-live="off"></output>
+            <input type="range" id="maximum" min="3" max="128" value="128" aria-describedby="size-help">
+            <p id="size-help">Size is the diameter of a circle with the same detected area, in image pixels. Narrow the range to exclude specks or larger objects.</p>
+          </div>
+          <label class="colour-option"><input type="checkbox" id="colour-only" aria-describedby="colour-help">Colour contrast only</label>
+          <p class="setting-help" id="colour-help">Use when objects differ in colour from the background and shadows are being picked up.</p>
+        </section>
+        <section class="tip">
+          <svg aria-hidden="true"><use href="#bulb"/></svg>
+          <div><h2>Setting up the shot</h2><p>Space objects apart under even light. Use a plain, matte surface that contrasts with them, and leave a clear margin around the edges.</p></div>
+        </section>
+      </aside>
+    </div>
+    <footer><svg aria-hidden="true"><use href="#shield"/></svg>Camera frames and photos stay in your browser.</footer>
+  </main>
+</body>
+</html>
