@@ -12,14 +12,14 @@ Use even lighting and a plain, matte background that contrasts with the objects.
 
 ## Local development
 
-With Node.js 24 and Python 3 installed, run from the repository root:
+With Node.js 24 installed, run from the repository root:
 
 ```sh
 node --disable-warning=ExperimentalWarning build.mjs
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npx --yes serve@14 --listen tcp://127.0.0.1:8000 dist
 ```
 
-Open [localhost:8000](http://localhost:8000). The app needs a secure context for live camera access. HTTPS and localhost provide one. The build has no npm dependencies.
+Open [127.0.0.1:8000](http://127.0.0.1:8000). The app needs a secure context for live camera access. HTTPS and loopback addresses such as 127.0.0.1 provide one. The build has no npm dependencies.
 
 ## GitHub Pages
 
